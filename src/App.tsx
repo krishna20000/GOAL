@@ -14,6 +14,7 @@ import { DashboardView } from './components/DashboardView';
 import { TimetableView } from './components/TimetableView';
 import { CalendarView } from './components/CalendarView';
 import { RevisionView } from './components/RevisionView';
+import { NotesView } from './components/NotesView';
 import { AnalyticsView } from './components/AnalyticsView';
 import { SettingsView } from './components/SettingsView';
 
@@ -46,6 +47,8 @@ export function App() {
   const store = useAppStore();
   const { state } = store;
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarPinned, setSidebarPinned] = useState(false);
   const [now, setNow] = useState(() => new Date());
 
   // Tick every second for live countdown & "Now Happening" indicator
@@ -113,6 +116,16 @@ export function App() {
           onToggleTheme={toggleTheme}
           dueRevisions={dueRevisionsCount}
           syncStatus={store.sync.status}
+          isOpen={sidebarOpen}
+          isPinned={sidebarPinned}
+          onSetOpen={setSidebarOpen}
+          onTogglePin={() =>
+            setSidebarPinned((p) => {
+              const next = !p;
+              if (next) setSidebarOpen(true);
+              return next;
+            })
+          }
         />
 
         {/* Mobile Top Bar */}
@@ -164,8 +177,12 @@ export function App() {
         </header>
 
         {/* Main View Area */}
-        <main className="relative z-10 lg:pl-64 pb-24 lg:pb-10">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+        <main
+          className={`relative z-10 pb-24 lg:pb-10 transition-[padding] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            sidebarPinned ? 'lg:pl-64' : 'lg:pl-14'
+          }`}
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
@@ -229,6 +246,14 @@ export function App() {
                     onToggleOffDay={store.toggleSingleOffDay}
                     onAddTask={store.addTask}
                     onToggleTask={store.toggleTask}
+                  />
+                )}
+
+                {activeTab === 'notes' && (
+                  <NotesView
+                    todayKey={todayKey}
+                    syncConfig={store.sync.config}
+                    onSendToRevision={store.addRevisionItem}
                   />
                 )}
 

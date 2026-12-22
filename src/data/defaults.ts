@@ -195,6 +195,18 @@ export function createInitialState(): AppState {
     },
     vacations: [],
     revisionItems: [],
+    notes: [
+      {
+        id: 'welcome-bi-note',
+        title: 'Power BI Quick Reference & Notion Hub',
+        content:
+          '# Power BI Study Notes\n\nWrite your own quick notes, DAX formulas, or SQL snippets here — everything auto-syncs across your laptop and phone via Supabase.\n\n- Switch to the **Notion Library** tab above to read your live private Power BI pages from Notion.\n- Paste any Notion page URL below to keep a direct shortcut (or embed a published page).\n\n```dax\nTotal Sales = SUM(Sales[Amount])\nSales YoY % = DIVIDE([Total Sales] - [Sales LY], [Sales LY])\n```',
+        topicId: 'power-bi',
+        pinned: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    ],
     settings: {
       theme: 'dark',
       dayResetHour: 4,

@@ -48,6 +48,18 @@ export interface VacationRange {
   endDate: string; // YYYY-MM-DD (inclusive)
 }
 
+export interface StudyNote {
+  id: string;
+  title: string;
+  content: string;
+  topicId: string; // topic id or 'general'
+  notionUrl?: string;
+  notionPageId?: string;
+  pinned?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface RevisionItem {
   id: string;
   topicId: string;
@@ -73,6 +85,7 @@ export interface AppState {
   days: Record<string, DayRecord>;
   vacations: VacationRange[];
   revisionItems: RevisionItem[];
+  notes?: StudyNote[];
   settings: AppSettings;
 }
 
@@ -80,6 +93,7 @@ export type ActiveTab =
   | 'dashboard'
   | 'timetable'
   | 'calendar'
+  | 'notes'
   | 'revision'
   | 'analytics'
   | 'settings';

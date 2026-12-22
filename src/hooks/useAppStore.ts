@@ -5,6 +5,7 @@ import {
   AppState,
   DayRecord,
   GoalTask,
+  StudyNote,
   TimetableSlot,
   Topic,
   VacationRange,
@@ -798,6 +799,64 @@ export function useAppStore() {
     }));
   }, []);
 
+  // Notes CRUD (synced automatically via Supabase AppState)
+  const addNote = useCallback(
+    (note: {
+      title: string;
+      content: string;
+      topicId: string;
+      notionUrl?: string;
+      notionPageId?: string;
+      pinned?: boolean;
+    }): StudyNote => {
+      const nowIso = new Date().toISOString();
+      const created: StudyNote = {
+        id: generateId('note'),
+        title: note.title.trim() || 'Untitled Note',
+        content: note.content,
+        topicId: note.topicId || 'power-bi',
+        notionUrl: note.notionUrl?.trim() || undefined,
+        notionPageId: note.notionPageId || undefined,
+        pinned: Boolean(note.pinned),
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      setState((prev) => ({
+        ...prev,
+        notes: [created, ...(prev.notes ?? [])],
+      }));
+      return created;
+    },
+    []
+  );
+
+  const updateNote = useCallback((id: string, patch: Partial<StudyNote>) => {
+    setState((prev) => ({
+      ...prev,
+      notes: (prev.notes ?? []).map((n) =>
+        n.id === id
+          ? { ...n, ...patch, updatedAt: new Date().toISOString() }
+          : n
+      ),
+    }));
+  }, []);
+
+  const deleteNote = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      notes: (prev.notes ?? []).filter((n) => n.id !== id),
+    }));
+  }, []);
+
+  const togglePinNote = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      notes: (prev.notes ?? []).map((n) =>
+        n.id === id ? { ...n, pinned: !n.pinned } : n
+      ),
+    }));
+  }, []);
+
   // Settings
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setState((prev) => ({
@@ -861,6 +920,10 @@ export function useAppStore() {
     addRevisionItem,
     toggleRevisionPromptDone,
     deleteRevisionItem,
+    addNote,
+    updateNote,
+    deleteNote,
+    togglePinNote,
     updateSettings,
     exportJson,
     importJson,

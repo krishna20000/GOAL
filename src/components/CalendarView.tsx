@@ -153,22 +153,24 @@ export function CalendarView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => downloadScheduleIcs(state, todayKey, 30, false)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/60 dark:border-white/12 bg-white/70 dark:bg-white/[0.05] px-3 py-2 text-xs font-semibold hover:bg-white dark:hover:bg-white/10 transition cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300/60 dark:border-white/12 bg-white/70 dark:bg-white/[0.05] px-3 py-2 text-xs font-semibold hover:bg-white dark:hover:bg-white/10 transition cursor-pointer"
           >
-            <Download className="h-3.5 w-3.5 text-cyan-500" />
-            30-Day Study .ics
+            <Download className="h-3.5 w-3.5 text-cyan-500 shrink-0" />
+            <span className="sm:hidden">Study .ics</span>
+            <span className="hidden sm:inline">30-Day Study .ics</span>
           </button>
           <button
             type="button"
             onClick={() => downloadScheduleIcs(state, todayKey, 30, true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 px-3.5 py-2 text-xs font-semibold text-white shadow-md transition cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 px-3 py-2 text-xs font-semibold text-white shadow-md transition cursor-pointer"
           >
-            <CalendarPlus className="h-3.5 w-3.5" />
-            Sync Full Timetable (.ics)
+            <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
+            <span className="sm:hidden">Full .ics</span>
+            <span className="hidden sm:inline">Sync Full Timetable (.ics)</span>
           </button>
         </div>
       </div>
@@ -256,7 +258,7 @@ export function CalendarView({
                     key={dk}
                     type="button"
                     onClick={() => setSelectedKey(dk)}
-                    className={`min-h-[78px] sm:min-h-[96px] rounded-2xl border p-1.5 sm:p-2 text-left flex flex-col justify-between transition cursor-pointer overflow-hidden ${
+                    className={`min-h-[54px] sm:min-h-[94px] rounded-xl sm:rounded-2xl border p-1 sm:p-2 text-left flex flex-col justify-between transition cursor-pointer overflow-hidden ${
                       isSelected
                         ? 'border-violet-500 ring-2 ring-violet-500/30 bg-violet-500/[0.08]'
                         : info.isVacation
@@ -264,11 +266,11 @@ export function CalendarView({
                         : comp.isComplete
                         ? 'border-emerald-500/30 bg-emerald-500/[0.06]'
                         : 'border-slate-200/60 dark:border-white/[0.06] bg-white/40 dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/15'
-                    } ${!inMonth ? 'opacity-40' : ''}`}
+                    } ${!inMonth ? 'opacity-35' : ''}`}
                   >
-                    <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center justify-between gap-0.5">
                       <span
-                        className={`font-mono-num inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+                        className={`font-mono-num inline-flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full text-[11px] sm:text-xs font-bold ${
                           isToday
                             ? 'bg-violet-600 text-white'
                             : 'text-slate-700 dark:text-slate-200'
@@ -277,21 +279,39 @@ export function CalendarView({
                         {d.getDate()}
                       </span>
                       {comp.isComplete && !info.isVacation && (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                        <CheckCircle2 className="hidden sm:block h-3.5 w-3.5 text-emerald-500 shrink-0" />
                       )}
                       {info.isVacation && (
-                        <Palmtree className="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                        <Palmtree className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-sky-500 shrink-0" />
                       )}
                     </div>
 
-                    <div className="space-y-0.5 mt-1">
+                    <div className="space-y-0.5 mt-0.5 sm:mt-1">
                       {info.isVacation ? (
-                        <span className="block truncate rounded-md bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-600 dark:text-sky-300">
-                          {info.vacation?.label || 'Off'}
-                        </span>
+                        <>
+                          <span className="sm:hidden block h-1.5 w-full rounded-full bg-sky-400/80" />
+                          <span className="hidden sm:block truncate rounded-md bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-600 dark:text-sky-300">
+                            {info.vacation?.label || 'Off'}
+                          </span>
+                        </>
                       ) : (
                         <>
-                          <div className="flex flex-wrap gap-0.5">
+                          {/* Clean dots on mobile */}
+                          <div className="flex sm:hidden items-center gap-0.5 flex-wrap">
+                            {info.activeTopicIds.slice(0, 3).map((tid) => {
+                              const t = topicMap.get(tid);
+                              if (!t) return null;
+                              return (
+                                <span
+                                  key={tid}
+                                  className="h-1.5 w-1.5 rounded-full"
+                                  style={{ backgroundColor: t.color }}
+                                />
+                              );
+                            })}
+                          </div>
+                          {/* Full badges on tablet/desktop */}
+                          <div className="hidden sm:flex flex-wrap gap-0.5">
                             {info.activeTopicIds.slice(0, 3).map((tid) => {
                               const t = topicMap.get(tid);
                               if (!t) return null;

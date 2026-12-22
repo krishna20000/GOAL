@@ -166,43 +166,44 @@ export function DashboardView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <a
             href={gcalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/60 dark:border-white/12 bg-white/70 dark:bg-white/[0.05] px-3 py-2 text-xs font-semibold hover:bg-white dark:hover:bg-white/10 transition"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300/60 dark:border-white/12 bg-white/70 dark:bg-white/[0.05] px-3 py-2 text-xs font-semibold hover:bg-white dark:hover:bg-white/10 transition truncate"
           >
-            <CalendarPlus className="h-3.5 w-3.5 text-cyan-500" />
-            Add to Google Calendar
+            <CalendarPlus className="h-3.5 w-3.5 text-cyan-500 shrink-0" />
+            <span className="sm:hidden">Google Cal</span>
+            <span className="hidden sm:inline">Add to Google Calendar</span>
           </a>
           <button
             type="button"
             onClick={() => onToggleOffDay(todayKey)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer truncate ${
               plan.isVacation
                 ? 'border-sky-500/40 bg-sky-500/20 text-sky-600 dark:text-sky-300'
                 : 'border-slate-300/60 dark:border-white/12 bg-white/70 dark:bg-white/[0.05] hover:bg-sky-500/10 hover:border-sky-500/30 hover:text-sky-500'
             }`}
           >
-            <Palmtree className="h-3.5 w-3.5" />
-            {plan.isVacation ? 'Cancel Off Day' : 'Mark Off Day'}
+            <Palmtree className="h-3.5 w-3.5 shrink-0" />
+            {plan.isVacation ? 'Cancel Off' : 'Off Day'}
           </button>
         </div>
       </div>
 
       {/* Hero Bento Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4">
         {/* Daily Goal Ring Card */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="md:col-span-5 glass-card rounded-3xl p-5 flex items-center gap-5"
+          className="md:col-span-5 glass-card rounded-3xl p-4 sm:p-5 flex items-center gap-4 sm:gap-5"
         >
           <ProgressRing
             percent={plan.isVacation ? 100 : completion.percent}
-            size={122}
-            strokeWidth={10}
+            size={106}
+            strokeWidth={9}
             label={plan.isVacation ? 'OFF' : `${completion.percent}%`}
             sublabel={
               plan.isVacation
